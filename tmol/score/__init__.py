@@ -52,6 +52,31 @@ def _memoized_beta2016(device: torch.device) -> ScoreFunction:
     return _non_memoized_beta2016(device, None)
 
 
+def ref2015_component_weights() -> dict:
+    """Return the REF2015 weight set for the in-scope two-body contact terms.
+
+    This is the additive REF2015 selection point that sits alongside the
+    beta_nov2016 builder above; it does not modify or replace the beta_nov2016
+    default. The dictionary names the REF2015 top-level weights for the LJ,
+    solvation, electrostatic, lk_ball_wtd, and the four hydrogen-bond component
+    terms (hbond_sr_bb, hbond_lr_bb, hbond_bb_sc, hbond_sc).
+
+    REF2015 differs from beta_nov2016 not by these top-level weights (the
+    comparable ones match) but by the refit LJ / solvation etable and by the
+    per-pair decomposition of the hbond and lk_ball terms. The hbond
+    four-component split and the lk_ball_wtd packaging are provided by
+    ``tmol.score.ref2015`` and operate on the existing tmol terms. A score
+    function that reproduces REF2015 end to end additionally requires the
+    REF2015 LJ / solvation etable and hydrogen-bond polynomial parameter tier,
+    which is not shipped with tmol (the shipped parameter database is the
+    beta_nov2016 tier); that parameter tier is maintainer-sourced. See
+    ``docs/REF2015_HBOND_LKBALL.md`` and ``tmol.score.ref2015``.
+    """
+    from .ref2015 import REF2015_WEIGHTS
+
+    return dict(REF2015_WEIGHTS)
+
+
 def beta2016_score_function(
     device: torch.device, param_db: Optional[ParameterDatabase] = None
 ) -> ScoreFunction:
